@@ -21,10 +21,13 @@ async function loadIssues(req) {
     const projectKey = req && req.context && req.context.extension
       ? req.context.extension.project.key : 'DEMO';
     return await client.searchIssues(`project = ${projectKey} AND statusCategory != Done ORDER BY updated ASC`);
-  } catch {
+  } catch (e) {
     // Forge runtime not present (local dev): fall back to the seed so the
     // UI still renders. In production the catch above only triggers if
     // @forge/api is genuinely broken, which forge lint/deploy would flag.
+    // Logged (§12): a live-load failure here used to be silent, so a
+    // production Jira-call failure was invisible in forge logs.
+    console.log(`[triageLens] live Jira load failed (${e && e.message ? e.message : e}); falling back to seed data`);
     return buildSeedIssues();
   }
 }
@@ -40,14 +43,24 @@ function resolverOptions(req) {
 }
 
 async function getQueueResolver(req) {
+  // Diagnostic logging (2026-12-03 §12): production showed zero log
+  // entries during the browser re-test while the page hung, so every
+  // invocation path is logged to prove whether calls reach the backend.
+  const seed = !!(req && req.payload && req.payload.useSeedData);
+  console.log(`[triageLens] getQueue invoked (seed=${seed})`);
   const issues = await loadIssues(req);
-  return getTriageQueue(issues, resolverOptions(req));
+  const result = getTriageQueue(issues, resolverOptions(req));
+  console.log(`[triageLens] getQueue returning ${result.issues.length} issues`);
+  return result;
 }
 
 async function getIssueRiskResolver(req) {
-  const issues = await loadIssues(req);
   const issueKey = req && req.payload && req.payload.issueKey;
-  return explainIssueRisk(issues, issueKey, resolverOptions(req));
+  console.log(`[triageLens] getIssueRisk invoked (issueKey=${issueKey})`);
+  const issues = await loadIssues(req);
+  const result = explainIssueRisk(issues, issueKey, resolverOptions(req));
+  console.log(`[triageLens] getIssueRisk returning found=${result.found} score=${result.score}`);
+  return result;
 }
 
 async function getConfigResolver() {

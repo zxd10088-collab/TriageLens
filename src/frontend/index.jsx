@@ -37,12 +37,20 @@ function ScoreBadge({ score, level }) {
 
 function TriageInbox() {
   const [queue, setQueue] = useState(null);
+  const [error, setError] = useState(null);
   const [filter, setFilter] = useState(null);
   useEffect(() => {
+    setError(null);
     invoke('getQueue', { filter: filter || undefined, useSeedData: false })
       .then(setQueue)
-      .catch(() => invoke('getQueue', { useSeedData: true }).then(setQueue));
+      // If the live call fails, retry with seed data; if that fails too,
+      // show the error instead of hanging on "Loading rescue queue…"
+      // forever (§12: the old code swallowed the second failure, so a
+      // dead backend looked identical to a slow one).
+      .catch(() => invoke('getQueue', { useSeedData: true }).then(setQueue)
+        .catch((e) => setError(e && e.message ? e.message : 'Could not load the rescue queue.')));
   }, [filter]);
+  if (error) return <Text>{`Could not load the rescue queue: ${error}`}</Text>;
   if (!queue) return <Text>Loading rescue queue…</Text>;
   return (
     <Page>
