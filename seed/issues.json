@@ -1,0 +1,399 @@
+{
+  "project": "DEMO",
+  "demoNow": "2026-11-20T09:00:00.000Z",
+  "issues": [
+    {
+      "description": "Pool saturates at ~200 concurrent checkouts; requests queue and time out. No agreed fix yet.",
+      "status": "In Progress",
+      "statusCategory": "indeterminate",
+      "priority": "Critical",
+      "assignee": null,
+      "reporter": "Priya Nair",
+      "labels": [
+        "checkout",
+        "backend"
+      ],
+      "components": [
+        "Payments"
+      ],
+      "commentCount": 0,
+      "dueDate": null,
+      "links": [
+        {
+          "type": "Blocks",
+          "direction": "blocks",
+          "linkedKey": "DEMO-2",
+          "linkedStatusCategory": "new",
+          "linkedLastActivityAt": "2026-11-18T09:00:00.000Z"
+        },
+        {
+          "type": "Blocks",
+          "direction": "blocks",
+          "linkedKey": "DEMO-5",
+          "linkedStatusCategory": "indeterminate",
+          "linkedLastActivityAt": "2026-11-14T09:00:00.000Z"
+        },
+        {
+          "type": "Blocks",
+          "direction": "blocks",
+          "linkedKey": "DEMO-11",
+          "linkedStatusCategory": "new",
+          "linkedLastActivityAt": "2026-11-16T09:00:00.000Z"
+        }
+      ],
+      "key": "DEMO-1",
+      "summary": "Checkout fails: database connection pool exhausted under load",
+      "created": "2026-10-25T09:00:00.000Z",
+      "updated": "2026-11-01T09:00:00.000Z",
+      "lastActivityAt": "2026-11-01T09:00:00.000Z",
+      "statusChangedAt": "2026-11-01T09:00:00.000Z"
+    },
+    {
+      "description": "",
+      "status": "To Do",
+      "statusCategory": "new",
+      "priority": "Critical",
+      "assignee": null,
+      "reporter": "Priya Nair",
+      "labels": [
+        "checkout",
+        "payments"
+      ],
+      "components": [
+        "Payments"
+      ],
+      "commentCount": 0,
+      "dueDate": null,
+      "links": [
+        {
+          "type": "Blocks",
+          "direction": "blocked-by",
+          "linkedKey": "DEMO-1",
+          "linkedStatusCategory": "indeterminate",
+          "linkedLastActivityAt": "2026-11-01T09:00:00.000Z"
+        }
+      ],
+      "key": "DEMO-2",
+      "summary": "Payment outage: gateway returns 502 for all checkouts",
+      "created": "2026-11-14T09:00:00.000Z",
+      "updated": "2026-11-14T09:00:00.000Z",
+      "lastActivityAt": "2026-11-14T09:00:00.000Z",
+      "statusChangedAt": "2026-11-14T09:00:00.000Z"
+    },
+    {
+      "description": "White screen after idle timeout in Safari 18. Acceptance criteria: given an expired session, when the user reloads, then they see the login form.",
+      "status": "In Progress",
+      "statusCategory": "indeterminate",
+      "priority": "High",
+      "assignee": "Maria Lopez",
+      "reporter": "Priya Nair",
+      "labels": [
+        "auth",
+        "safari"
+      ],
+      "components": [
+        "Frontend"
+      ],
+      "commentCount": 4,
+      "dueDate": "2026-12-01",
+      "links": [],
+      "key": "DEMO-3",
+      "summary": "Login page crashes on Safari when session expires",
+      "created": "2026-11-11T09:00:00.000Z",
+      "updated": "2026-11-13T09:00:00.000Z",
+      "lastActivityAt": "2026-11-13T09:00:00.000Z",
+      "statusChangedAt": "2026-11-13T09:00:00.000Z"
+    },
+    {
+      "description": "Users report a blank page on Safari when their session has expired and they try to sign in again.",
+      "status": "To Do",
+      "statusCategory": "new",
+      "priority": "Medium",
+      "assignee": "Tom Becker",
+      "reporter": "Priya Nair",
+      "labels": [
+        "auth",
+        "safari"
+      ],
+      "components": [
+        "Frontend"
+      ],
+      "commentCount": 1,
+      "dueDate": null,
+      "links": [],
+      "key": "DEMO-4",
+      "summary": "Safari login crash after session expiry",
+      "created": "2026-11-14T09:00:00.000Z",
+      "updated": "2026-11-14T09:00:00.000Z",
+      "lastActivityAt": "2026-11-14T09:00:00.000Z",
+      "statusChangedAt": "2026-11-14T09:00:00.000Z"
+    },
+    {
+      "description": "Order state never transitions after payment capture. Acceptance criteria: given a captured payment, when the webhook arrives, then the order moves to confirmed.",
+      "status": "In Progress",
+      "statusCategory": "indeterminate",
+      "priority": "High",
+      "assignee": "Alex Chen",
+      "reporter": "Priya Nair",
+      "labels": [
+        "orders"
+      ],
+      "components": [
+        "Payments"
+      ],
+      "commentCount": 6,
+      "dueDate": "2026-12-01",
+      "links": [
+        {
+          "type": "Blocks",
+          "direction": "blocked-by",
+          "linkedKey": "DEMO-1",
+          "linkedStatusCategory": "indeterminate",
+          "linkedLastActivityAt": "2026-11-01T09:00:00.000Z"
+        }
+      ],
+      "key": "DEMO-5",
+      "summary": "Orders stuck in pending state after successful checkout",
+      "created": "2026-11-08T09:00:00.000Z",
+      "updated": "2026-11-14T09:00:00.000Z",
+      "lastActivityAt": "2026-11-14T09:00:00.000Z",
+      "statusChangedAt": "2026-11-09T09:00:00.000Z"
+    },
+    {
+      "description": "Finance wants the billing report as CSV. Acceptance criteria: given a report, when export is clicked, then a CSV downloads.",
+      "status": "To Do",
+      "statusCategory": "new",
+      "priority": "Medium",
+      "assignee": "Priya Nair",
+      "reporter": "Priya Nair",
+      "labels": [
+        "billing",
+        "export"
+      ],
+      "components": [
+        "Reporting"
+      ],
+      "commentCount": 1,
+      "dueDate": "2026-12-01",
+      "links": [
+        {
+          "type": "Blocks",
+          "direction": "blocked-by",
+          "linkedKey": "DEMO-14",
+          "linkedStatusCategory": "indeterminate",
+          "linkedLastActivityAt": "2026-11-04T09:00:00.000Z"
+        }
+      ],
+      "key": "DEMO-6",
+      "summary": "Add CSV export to the monthly billing report",
+      "created": "2026-10-20T09:00:00.000Z",
+      "updated": "2026-10-27T09:00:00.000Z",
+      "lastActivityAt": "2026-10-27T09:00:00.000Z",
+      "statusChangedAt": "2026-10-20T09:00:00.000Z"
+    },
+    {
+      "description": "",
+      "status": "To Do",
+      "statusCategory": "new",
+      "priority": "High",
+      "assignee": "Maria Lopez",
+      "reporter": "Priya Nair",
+      "labels": [
+        "payments"
+      ],
+      "components": [
+        "Payments"
+      ],
+      "commentCount": 2,
+      "dueDate": null,
+      "links": [],
+      "key": "DEMO-7",
+      "summary": "Upgrade payment SDK before provider deadline",
+      "created": "2026-11-16T09:00:00.000Z",
+      "updated": "2026-11-16T09:00:00.000Z",
+      "lastActivityAt": "2026-11-16T09:00:00.000Z",
+      "statusChangedAt": "2026-11-16T09:00:00.000Z"
+    },
+    {
+      "description": "Headline says \"Unlimted\". Acceptance criteria: given the pricing page, when it loads, then the headline reads \"Unlimited\".",
+      "status": "In Progress",
+      "statusCategory": "indeterminate",
+      "priority": "Low",
+      "assignee": "Tom Becker",
+      "reporter": "Priya Nair",
+      "labels": [
+        "website"
+      ],
+      "components": [
+        "Frontend"
+      ],
+      "commentCount": 5,
+      "dueDate": "2026-12-01",
+      "links": [],
+      "key": "DEMO-8",
+      "summary": "Fix typo on pricing page headline",
+      "created": "2026-11-19T09:00:00.000Z",
+      "updated": "2026-11-20T09:00:00.000Z",
+      "lastActivityAt": "2026-11-20T09:00:00.000Z",
+      "statusChangedAt": "2026-11-19T09:00:00.000Z"
+    },
+    {
+      "description": "Roughly one night in five the sync skips a batch with no error logged.",
+      "status": "To Do",
+      "statusCategory": "new",
+      "priority": "Medium",
+      "assignee": null,
+      "reporter": "Priya Nair",
+      "labels": [
+        "billing",
+        "sync"
+      ],
+      "components": [
+        "Backend"
+      ],
+      "commentCount": 1,
+      "dueDate": null,
+      "links": [],
+      "key": "DEMO-9",
+      "summary": "Intermittent failure in nightly invoice sync job",
+      "created": "2026-11-05T09:00:00.000Z",
+      "updated": "2026-11-08T09:00:00.000Z",
+      "lastActivityAt": "2026-11-08T09:00:00.000Z",
+      "statusChangedAt": "2026-11-05T09:00:00.000Z"
+    },
+    {
+      "description": "Several enterprise customers report payment timeouts during checkout this week.",
+      "status": "To Do",
+      "statusCategory": "new",
+      "priority": "High",
+      "assignee": "Alex Chen",
+      "reporter": "Priya Nair",
+      "labels": [
+        "checkout",
+        "payments"
+      ],
+      "components": [
+        "Payments"
+      ],
+      "commentCount": 2,
+      "dueDate": null,
+      "links": [],
+      "key": "DEMO-10",
+      "summary": "Customers cannot complete payment: gateway timeout at checkout",
+      "created": "2026-11-17T09:00:00.000Z",
+      "updated": "2026-11-17T09:00:00.000Z",
+      "lastActivityAt": "2026-11-17T09:00:00.000Z",
+      "statusChangedAt": "2026-11-17T09:00:00.000Z"
+    },
+    {
+      "description": "Refund API returns 200 while the provider shows no payout. Acceptance criteria: given an approved refund, when it is submitted, then the provider records a payout.",
+      "status": "To Do",
+      "statusCategory": "new",
+      "priority": "High",
+      "assignee": "Priya Nair",
+      "reporter": "Priya Nair",
+      "labels": [
+        "refunds"
+      ],
+      "components": [
+        "Payments"
+      ],
+      "commentCount": 3,
+      "dueDate": null,
+      "links": [
+        {
+          "type": "Blocks",
+          "direction": "blocked-by",
+          "linkedKey": "DEMO-1",
+          "linkedStatusCategory": "indeterminate",
+          "linkedLastActivityAt": "2026-11-01T09:00:00.000Z"
+        }
+      ],
+      "key": "DEMO-11",
+      "summary": "Refund flow returns success but no money is sent",
+      "created": "2026-11-12T09:00:00.000Z",
+      "updated": "2026-11-16T09:00:00.000Z",
+      "lastActivityAt": "2026-11-16T09:00:00.000Z",
+      "statusChangedAt": "2026-11-12T09:00:00.000Z"
+    },
+    {
+      "description": "Copy deck is in the shared drive. Acceptance criteria: given the new flow, when a user signs up, then they receive the updated email.",
+      "status": "To Do",
+      "statusCategory": "new",
+      "priority": "Low",
+      "assignee": "Maria Lopez",
+      "reporter": "Priya Nair",
+      "labels": [
+        "onboarding",
+        "email"
+      ],
+      "components": [
+        "Growth"
+      ],
+      "commentCount": 4,
+      "dueDate": "2026-12-01",
+      "links": [],
+      "key": "DEMO-12",
+      "summary": "Update onboarding email copy for new signup flow",
+      "created": "2026-10-06T09:00:00.000Z",
+      "updated": "2026-10-11T09:00:00.000Z",
+      "lastActivityAt": "2026-10-11T09:00:00.000Z",
+      "statusChangedAt": "2026-10-06T09:00:00.000Z"
+    },
+    {
+      "description": "Completed in October; kept in the seed to show closed issues are excluded from the queue.",
+      "status": "Done",
+      "statusCategory": "done",
+      "priority": "High",
+      "assignee": "Alex Chen",
+      "reporter": "Priya Nair",
+      "labels": [
+        "reporting"
+      ],
+      "components": [
+        "Backend"
+      ],
+      "commentCount": 12,
+      "dueDate": "2026-12-01",
+      "links": [],
+      "key": "DEMO-13",
+      "summary": "Migrate legacy reporting database to managed instance",
+      "created": "2026-09-21T09:00:00.000Z",
+      "updated": "2026-10-21T09:00:00.000Z",
+      "lastActivityAt": "2026-10-21T09:00:00.000Z",
+      "statusChangedAt": "2026-10-21T09:00:00.000Z"
+    },
+    {
+      "description": "Index freshness alert fired once and was auto-closed; job has not run since.",
+      "status": "In Progress",
+      "statusCategory": "indeterminate",
+      "priority": "High",
+      "assignee": "Tom Becker",
+      "reporter": "Priya Nair",
+      "labels": [
+        "search",
+        "backend"
+      ],
+      "components": [
+        "Search"
+      ],
+      "commentCount": 0,
+      "dueDate": null,
+      "links": [
+        {
+          "type": "Blocks",
+          "direction": "blocks",
+          "linkedKey": "DEMO-6",
+          "linkedStatusCategory": "new",
+          "linkedLastActivityAt": "2026-10-27T09:00:00.000Z"
+        }
+      ],
+      "key": "DEMO-14",
+      "summary": "Search indexing job silently stopped producing updates",
+      "created": "2026-10-31T09:00:00.000Z",
+      "updated": "2026-11-04T09:00:00.000Z",
+      "lastActivityAt": "2026-11-04T09:00:00.000Z",
+      "statusChangedAt": "2026-11-02T09:00:00.000Z"
+    }
+  ]
+}

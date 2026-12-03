@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Forge CLI state & build output
+.forge/
+dist/
+build/
+*.log
+
+# OS / editor
+.DS_Store

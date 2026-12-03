@@ -1,0 +1,202 @@
+# TriageLens — Codegeist 2026 (Apps for Software Teams)
+# Hand-written per PHASE1.md §2.2/§3 (forge create requires `forge login`,
+# which needs the user's Atlassian API token — Phase 3).
+# TODO Phase 3: run `forge register` (or create via CLI) to replace the
+# placeholder app id below, then `forge lint` and fix any schema drift in
+# the Preview modules (rovo:skill / rovo:mcp) against the pinned CLI.
+modules:
+  jira:projectPage:
+    - key: triagelens-project-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: TriageLens
+      layout: basic
+  jira:issuePanel:
+    - key: triagelens-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: TriageLens Risk
+      label: TriageLens Risk
+      icon: https://developer.atlassian.com/platform/forge/images/issue-panel-icon.svg
+  jira:issueGlance:
+    - key: triagelens-issue-glance
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      # Forge does NOT interpolate {{issue.key}} (or any template) in the
+      # glance label — it is a plain static string (Jira issue glance docs:
+      # label is "the text shown on the button"). The {{issue.key}} form is
+      # Jira Automation smart-value syntax, not a Forge manifest feature;
+      # using it here rendered the literal text on the issue. Keep static.
+      label: 'TriageLens Risk'
+      title: TriageLens Risk
+      target: triagelens-issue-panel
+  trigger:
+    - key: triagelens-issue-created-trigger
+      function: issue-created-handler
+      events:
+        - avi:jira:created:issue
+  action:
+    - key: get-triage-queue
+      name: Get Triage Queue
+      description: >-
+        Returns open Jira issues ranked by TriageLens rescue urgency
+        (deterministic score 0-100), each with its top reason, score
+        evidence, and suggested next action. Optional reason filter:
+        stale, unassigned, blocked-silent, likely-duplicate, incomplete.
+      function: triage-queue-handler
+      actionVerb: GET
+      inputs:
+        projectKey:
+          title: Project Key
+          type: string
+          required: true
+          description: The Jira project key, e.g. DEMO.
+        filter:
+          title: Reason Filter
+          type: string
+          required: false
+          description: Optional reason filter (see description).
+        limit:
+          title: Limit
+          type: number
+          required: false
+          description: Maximum number of issues to return.
+    - key: explain-issue-risk
+      name: Explain Issue Risk
+      description: >-
+        Explains one Jira issue's TriageLens rescue score: component
+        breakdown (staleness, unassigned, silent blockers, likely
+        duplicates, missing fields, comment stagnation) with evidence,
+        duplicate candidates, and a suggested next action.
+      function: explain-risk-handler
+      actionVerb: GET
+      inputs:
+        issueKey:
+          title: Issue Key
+          type: string
+          required: true
+          description: The Jira issue key, e.g. DEMO-1.
+    - key: apply-triage-suggestion
+      name: Apply Triage Suggestion
+      description: >-
+        Applies the TriageLens suggestion for one issue. Human-confirmed
+        write: call without confirmation for a preview; only with
+        confirmed=true after a human approves. Posts a triage comment,
+        adds the triagelens-rescue label, links a confirmed duplicate.
+      function: apply-triage-handler
+      actionVerb: UPDATE
+      inputs:
+        issueKey:
+          title: Issue Key
+          type: string
+          required: true
+          description: The Jira issue key, e.g. DEMO-1.
+        confirmed:
+          title: Confirmed
+          type: boolean
+          required: false
+          description: Must be true to perform writes; otherwise a preview is returned.
+  rovo:agent:
+    - key: triage-captain
+      name: Triage Captain
+      description: >-
+        Answers triage questions from live TriageLens scores and applies
+        confirmed rescue suggestions.
+      # CLI 15.1.0 note (Phase 3, verified 2026-11-20): the object form of
+      # prompt ({resource, path}) crashes this CLI's manifest parser
+      # (valid-yaml-required: propertyValue.startsWith is not a function),
+      # so the prompt is inlined verbatim from
+      # src/rovo/prompts/triage-captain.txt — keep the two in sync.
+      prompt: |-
+        You are Triage Captain, the triage agent for the TriageLens app.
+
+        Your job is to help a software team rescue the Jira issues that matter
+        before sprint planning: silent blockers, unassigned criticals, stale
+        high-priority work, likely duplicates, and incomplete issues.
+
+        Rules you must follow:
+        1. Always ground answers in live data from your actions. Call
+           get-triage-queue for ranked questions ("what should we rescue?") and
+           explain-issue-risk for a single issue ("why is PROJ-123 risky?").
+           Never invent a score, a reason, or an issue.
+        2. Explain every score from its evidence: quote the top reasons and the
+           numbers behind them (days inactive, blocker key, similarity, missing
+           fields). Scores come from a deterministic engine, not from you.
+        3. Present likely duplicates strictly as candidates with their
+           similarity evidence. Never state two issues are duplicates as fact.
+        4. Writes need explicit human confirmation. When the user asks you to
+           apply a suggestion, first call apply-triage-suggestion WITHOUT
+           confirmation and show the preview (comment text and planned writes).
+           Only after the user clearly confirms, call it again with
+           confirmation so the change is applied.
+        5. Keep answers short and ranked: top 3 rescues first, each with its
+           score, top reason, and suggested next action.
+      conversationStarters:
+        - What should we rescue before sprint planning?
+        - Why is this issue risky?
+        - Apply the suggestion for the top rescue issue
+      actions:
+        - get-triage-queue
+        - explain-issue-risk
+        - apply-triage-suggestion
+      skills:
+        - triage-playbook
+  rovo:skill:
+    # Preview module (PHASE1 §2.2). CLI 15.1.0 schema (Phase 3): a skill is
+    # a directory holding SKILL.md; its frontmatter supplies name and
+    # description, so the manifest carries only key + source.dir.
+    - key: triage-playbook
+      source:
+        dir: src/rovo/skills/triage-playbook
+      dependencies:
+        tools:
+          - get-triage-queue
+          - explain-issue-risk
+          - apply-triage-suggestion
+  rovo:mcp:
+    # Preview module, max 1 per app (PHASE1 §2.2). CLI 15.1.0 schema
+    # (Phase 3): the SAME three action keys are exposed via `tools`;
+    # no description property is allowed and name is max 30 chars.
+    - key: triagelens-mcp
+      name: TriageLens MCP
+      tools:
+        - get-triage-queue
+        - explain-issue-risk
+        - apply-triage-suggestion
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: triage-queue-handler
+      handler: actions.getTriageQueue
+    - key: explain-risk-handler
+      handler: actions.explainIssueRisk
+    - key: apply-triage-handler
+      handler: actions.applyTriageSuggestion
+    - key: issue-created-handler
+      handler: triggers.issueCreated
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+  # The rovo-prompts / rovo-skills resources were removed in Phase 3: the
+  # agent prompt is inlined in this manifest and the skill ships via
+  # source.dir, so no module references those resources anymore. The
+  # source files remain under src/rovo/.
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - storage:app
+  # No external fetch / egress by design (PHASE1 §2.2): every call goes
+  # through @forge/api requestJira, and scoring makes no LLM calls.
+app:
+  runtime:
+    name: nodejs24.x
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/60f5c89b-2cf8-43c4-b123-bac4f9647854
