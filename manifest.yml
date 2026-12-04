@@ -36,6 +36,16 @@ modules:
       label: 'TriageLens Risk'
       title: TriageLens Risk
       target: triagelens-issue-panel
+      # §15: the glance VALUE is the numeric score, served by the
+      # dynamicProperties function below (badge). Without it Jira shows
+      # no status, and the Details row echoes the label text
+      # ("TriageLens Risk") instead of a score — which is what the
+      # 2026-12-04 browser re-test saw on both rows. No static `status`:
+      # a badge label must be a number string, and a fixed placeholder
+      # would show a wrong score if the dynamic call ever failed; with
+      # no static status the glance simply shows no badge, as today.
+      dynamicProperties:
+        function: glance-dynamic-props
   trigger:
     - key: triagelens-issue-created-trigger
       function: issue-created-handler
@@ -180,6 +190,8 @@ modules:
       handler: actions.applyTriageSuggestion
     - key: issue-created-handler
       handler: triggers.issueCreated
+    - key: glance-dynamic-props
+      handler: glance.dynamicProperties
 resources:
   - key: main
     path: src/frontend/index.jsx

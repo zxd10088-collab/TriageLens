@@ -46,7 +46,8 @@ test('manifest: every function handler resolves to a real export', () => {
   const index = require('../src/index');
   const actions = require('../src/actions');
   const triggers = require('../src/triggers');
-  const byFile = { index, actions, triggers };
+  const glance = require('../src/glance');
+  const byFile = { index, actions, triggers, glance };
   for (const fn of manifest.modules.function) {
     const [file, exported] = fn.handler.split('.');
     assert.equal(typeof byFile[file][exported] !== 'undefined', true,
@@ -63,4 +64,13 @@ test('manifest: every function handler resolves to a real export', () => {
   assert.notEqual(index.handler, null, 'index.handler must not be null');
   assert.ok(typeof index.handler === 'function' || typeof index.handler === 'object',
     'index.handler must be callable or a resolver map');
+});
+
+test('manifest: issue glance shows the numeric score via dynamicProperties (§15)', () => {
+  const glance = manifest.modules['jira:issueGlance'][0];
+  assert.equal(glance.dynamicProperties.function, 'glance-dynamic-props');
+  const fn = manifest.modules.function.find((f) => f.key === 'glance-dynamic-props');
+  assert.ok(fn, 'glance dynamicProperties function must exist');
+  assert.equal(fn.handler, 'glance.dynamicProperties');
+  assert.ok(fn.key.length <= 23, 'function keys are max 23 chars');
 });
