@@ -21,45 +21,57 @@ function createJiraClient(forgeApi) {
   if (!api || typeof api.asApp !== 'function') {
     throw new Error('Forge API unavailable: @forge/api could not be loaded (expected outside the Forge runtime)');
   }
-  const requestJira = (route, init) => api.asApp().requestJira(route, init);
+  if (typeof api.route !== 'function') {
+    throw new Error('Forge API unavailable: @forge/api route export missing');
+  }
+  // §13: requestJira requires a `route` object, NOT a plain string — a
+  // string throws "You must create your route using the 'route' export
+  // from '@forge/api'". That error made every live Jira load fail in
+  // production (the queue silently fell back to seed data) and broke
+  // every write (comment / label / link). `route` is a template tag:
+  // path interpolations are validated, query interpolations are
+  // URL-encoded, so callers pass RAW values (no encodeURIComponent).
+  const route = api.route;
+  const requestJira = (routeObj, init) => api.asApp().requestJira(routeObj, init);
   const json = (body) => ({
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
+  const SEARCH_FIELDS = 'summary,description,status,priority,assignee,reporter,created,updated,duedate,labels,components,comment,issuelinks';
 
   return {
     /** JQL search -> normalised issues (mapping kept deliberately small;
      *  Phase 3 spike must re-verify the current search endpoint, PHASE1 §3 risk 5). */
     async searchIssues(jql, maxResults = 100) {
-      const res = await requestJira(`/rest/api/3/search/jql?jql=${encodeURIComponent(jql)}&maxResults=${maxResults}&fields=summary,description,status,priority,assignee,reporter,created,updated,duedate,labels,components,comment,issuelinks`);
+      const res = await requestJira(route`/rest/api/3/search/jql?jql=${jql}&maxResults=${maxResults}&fields=${SEARCH_FIELDS}`);
       const data = await res.json();
       return (data.issues || []).map(normalizeJiraIssue);
     },
     async getIssue(issueKey) {
-      const res = await requestJira(`/rest/api/3/issue/${encodeURIComponent(issueKey)}`);
+      const res = await requestJira(route`/rest/api/3/issue/${issueKey}`);
       return normalizeJiraIssue(await res.json());
     },
     async addComment(issueKey, bodyText) {
-      const res = await requestJira(`/rest/api/3/issue/${encodeURIComponent(issueKey)}/comment`, {
+      const res = await requestJira(route`/rest/api/3/issue/${issueKey}/comment`, {
         method: 'POST',
         ...json({ body: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text: bodyText }] }] } }),
       });
       return { status: res.status };
     },
     async addLabel(issueKey, label) {
-      const res = await requestJira(`/rest/api/3/issue/${encodeURIComponent(issueKey)}`, {
+      const res = await requestJira(route`/rest/api/3/issue/${issueKey}`, {
         method: 'PUT', ...json({ update: { labels: [{ add: label }] } }),
       });
       return { status: res.status };
     },
     async updatePriority(issueKey, priorityName) {
-      const res = await requestJira(`/rest/api/3/issue/${encodeURIComponent(issueKey)}`, {
+      const res = await requestJira(route`/rest/api/3/issue/${issueKey}`, {
         method: 'PUT', ...json({ fields: { priority: { name: priorityName } } }),
       });
       return { status: res.status };
     },
     async createIssueLink(issueKey, linkedKey, linkType) {
-      const res = await requestJira('/rest/api/3/issueLink', {
+      const res = await requestJira(route`/rest/api/3/issueLink`, {
         method: 'POST',
         ...json({ type: { name: linkType }, inwardIssue: { key: issueKey }, outwardIssue: { key: linkedKey } }),
       });

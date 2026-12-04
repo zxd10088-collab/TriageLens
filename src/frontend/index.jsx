@@ -1,14 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
-  Page,
   Stack,
   Heading,
   Text,
   Strong,
-  Table,
-  Head,
-  Row,
-  Cell,
+  DynamicTable,
   Badge,
   Button,
   Select,
@@ -26,6 +22,14 @@ import { invoke, view } from '@forge/bridge';
  *                       resource shows the compact score badge view.
  * All data comes from the resolvers in src/functions/resolvers.js, which
  * run the deterministic scoring engine — no LLM, no external calls.
+ *
+ * UI Kit 2 component set (§13): @forge/react does NOT export the UI Kit 1
+ * `Page` / `Table` / `Head` / `Row` / `Cell` components — importing them
+ * yields `undefined`, and rendering an undefined component unmounts the
+ * whole view (blank page). The queue therefore uses `DynamicTable`
+ * (head + rows props; cell content may be a string or an element) with
+ * no `Page` wrapper. test/frontend.test.js pins the import list so a
+ * future UI Kit 1 leftover fails in tests instead of in production.
  */
 
 function ScoreBadge({ score, level }) {
@@ -53,43 +57,45 @@ function TriageInbox() {
   if (error) return <Text>{`Could not load the rescue queue: ${error}`}</Text>;
   if (!queue) return <Text>Loading rescue queue…</Text>;
   return (
-    <Page>
-      <Stack space="space.200">
-        <Heading as="h1">TriageLens — Rescue Queue</Heading>
-        <Text>
-          Open issues ranked by rescue urgency. Every score decomposes into
-          visible evidence — nothing here is a black box.
-        </Text>
-        <Select
-          label="Filter by reason"
-          onChange={(e) => setFilter(e ? e.value : null)}
-          options={[
-            { label: 'All reasons', value: '' },
-            { label: 'Stale', value: 'stale' },
-            { label: 'Unassigned', value: 'unassigned' },
-            { label: 'Blocked (silent)', value: 'blocked-silent' },
-            { label: 'Likely duplicate', value: 'likely-duplicate' },
-            { label: 'Incomplete', value: 'incomplete' },
-          ]}
-        />
-        <Table>
-          <Head>
-            <Cell><Strong>Issue</Strong></Cell>
-            <Cell><Strong>Score</Strong></Cell>
-            <Cell><Strong>Top reason</Strong></Cell>
-            <Cell><Strong>Suggested action</Strong></Cell>
-          </Head>
-          {queue.issues.map((issue) => (
-            <Row key={issue.key}>
-              <Cell>{`${issue.key} — ${issue.summary}`}</Cell>
-              <Cell><ScoreBadge score={issue.score} level={issue.level} /></Cell>
-              <Cell>{issue.topReason}</Cell>
-              <Cell>{issue.suggestedAction.label}</Cell>
-            </Row>
-          ))}
-        </Table>
-      </Stack>
-    </Page>
+    <Stack space="space.200">
+      <Heading as="h1">TriageLens — Rescue Queue</Heading>
+      <Text>
+        Open issues ranked by rescue urgency. Every score decomposes into
+        visible evidence — nothing here is a black box.
+      </Text>
+      <Select
+        label="Filter by reason"
+        onChange={(e) => setFilter(e ? e.value : null)}
+        options={[
+          { label: 'All reasons', value: '' },
+          { label: 'Stale', value: 'stale' },
+          { label: 'Unassigned', value: 'unassigned' },
+          { label: 'Blocked (silent)', value: 'blocked-silent' },
+          { label: 'Likely duplicate', value: 'likely-duplicate' },
+          { label: 'Incomplete', value: 'incomplete' },
+        ]}
+      />
+      <DynamicTable
+        caption="Rescue queue"
+        head={{
+          cells: [
+            { key: 'issue', content: 'Issue' },
+            { key: 'score', content: 'Score' },
+            { key: 'reason', content: 'Top reason' },
+            { key: 'action', content: 'Suggested action' },
+          ],
+        }}
+        rows={queue.issues.map((issue) => ({
+          key: issue.key,
+          cells: [
+            { key: 'issue', content: `${issue.key} — ${issue.summary}` },
+            { key: 'score', content: <ScoreBadge score={issue.score} level={issue.level} /> },
+            { key: 'reason', content: issue.topReason },
+            { key: 'action', content: issue.suggestedAction.label },
+          ],
+        }))}
+      />
+    </Stack>
   );
 }
 
