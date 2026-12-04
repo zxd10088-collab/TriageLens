@@ -113,8 +113,23 @@ function IssueRiskPanel({ issueKey }) {
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    if (issueKey) invoke('getIssueRisk', { issueKey }).then(setRisk);
+    if (!issueKey) return undefined;
+    // §14: the old code had NO .catch on this invoke, so a rejected
+    // invoke (dead backend, or the §13 bridge-delivery anomaly that
+    // rejected the first getQueue invoke) left the panel on "Scoring
+    // this issue…" forever with no error. Retry once, then show the
+    // error instead of hanging — the same fail-visible rule the queue
+    // has had since §12.
+    let cancelled = false;
+    setError(null);
+    setRisk(null);
+    invoke('getIssueRisk', { issueKey })
+      .catch(() => invoke('getIssueRisk', { issueKey }))
+      .then((r) => { if (!cancelled) setRisk(r); })
+      .catch((e) => { if (!cancelled) setError(e && e.message ? e.message : 'Could not score this issue.'); });
+    return () => { cancelled = true; };
   }, [issueKey]);
+  if (error) return <Text>{`Could not score this issue: ${error}`}</Text>;
   if (!risk) return <Text>Scoring this issue…</Text>;
   if (!risk.found) return <Text>{`Issue ${issueKey} not found.`}</Text>;
   const handlePreview = async () => {

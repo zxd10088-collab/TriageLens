@@ -12,7 +12,13 @@
 
 const { loadIssues } = require('./resolvers');
 const svc = require('../lib/triageService');
-const { DEMO_NOW } = require('../lib/mockData');
+
+// §14: `now` defaults to the REAL current time (see resolvers.js).
+// It used to default to DEMO_NOW (2026-11-20), so the Rovo agent and
+// MCP tools scored everything as of Nov 20 too.
+function defaultNow(inputs) {
+  return (inputs && inputs.now) || new Date().toISOString();
+}
 
 function inputsOf(event) {
   return (event && (event.inputs || event.payload || event)) || {};
@@ -30,14 +36,14 @@ async function getTriageQueue(event) {
   const inputs = inputsOf(event);
   const issues = await issuesFor(event, inputs);
   return svc.getTriageQueue(issues, {
-    now: inputs.now || DEMO_NOW, filter: inputs.filter, limit: inputs.limit,
+    now: defaultNow(inputs), filter: inputs.filter, limit: inputs.limit,
   });
 }
 
 async function explainIssueRisk(event) {
   const inputs = inputsOf(event);
   const issues = await issuesFor(event, inputs);
-  return svc.explainIssueRisk(issues, inputs.issueKey, { now: inputs.now || DEMO_NOW });
+  return svc.explainIssueRisk(issues, inputs.issueKey, { now: defaultNow(inputs) });
 }
 
 async function applyTriageSuggestion(event) {
@@ -51,7 +57,7 @@ async function applyTriageSuggestion(event) {
     client = createJiraClient();
   }
   return svc.applyTriageSuggestion(issues, inputs.issueKey, {
-    now: inputs.now || DEMO_NOW, confirmed: inputs.confirmed === true, client,
+    now: defaultNow(inputs), confirmed: inputs.confirmed === true, client,
   });
 }
 

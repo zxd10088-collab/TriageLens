@@ -84,11 +84,24 @@ function createJiraClient(forgeApi) {
 function normalizeJiraIssue(raw) {
   const f = (raw && raw.fields) || {};
   const links = [];
+  // Jira link semantics (Blocks type): the OUTWARD issue is the blocker
+  // ("blocks"), the INWARD issue is the blocked one ("is blocked by").
+  // So from THIS issue's point of view:
+  //   - an inwardIssue entry means THIS issue blocks the linked issue
+  //     (the linked issue is the inward/blocked side);
+  //   - an outwardIssue entry means THIS issue is blocked BY the linked
+  //     issue (the linked issue is the outward/blocker side).
+  // §14: the previous mapping had these two backwards — DEMO-1 (which
+  // blocks DEMO-2/5/11) was read as blocked-by them, and DEMO-2 as
+  // blocking DEMO-1. That flipped the silent-blocker points between
+  // them and is half of why the 2026-12-04 re-test scores did not match
+  // the Dec 3 expectation (which was itself computed through the
+  // inverted mapping: 69/65, not the true 61/73).
   for (const link of f.issuelinks || []) {
     if (link.inwardIssue) {
       links.push({
         type: link.type && link.type.name,
-        direction: link.type && link.type.inward === 'is blocked by' ? 'blocked-by' : 'related',
+        direction: link.type && link.type.inward === 'is blocked by' ? 'blocks' : 'related',
         linkedKey: link.inwardIssue.key,
         linkedStatusCategory: link.inwardIssue.fields && link.inwardIssue.fields.status
           ? link.inwardIssue.fields.status.statusCategory.key : undefined,
@@ -98,7 +111,7 @@ function normalizeJiraIssue(raw) {
     if (link.outwardIssue) {
       links.push({
         type: link.type && link.type.name,
-        direction: link.type && link.type.outward === 'blocks' ? 'blocks' : 'related',
+        direction: link.type && link.type.outward === 'blocks' ? 'blocked-by' : 'related',
         linkedKey: link.outwardIssue.key,
         linkedStatusCategory: link.outwardIssue.fields && link.outwardIssue.fields.status
           ? link.outwardIssue.fields.status.statusCategory.key : undefined,

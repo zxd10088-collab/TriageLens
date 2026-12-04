@@ -14,7 +14,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { route } = require('@forge/api');
-const { createJiraClient } = require('../src/forge/jiraClient');
+const { createJiraClient, normalizeJiraIssue } = require('../src/forge/jiraClient');
 
 function fakeApi(calls) {
   return {
@@ -60,4 +60,44 @@ test('jiraClient: issue reads/writes pass route objects with the right paths', a
   assert.equal(calls[2].init.method, 'PUT');
   assert.ok(calls[3].routeObj.value.endsWith('/rest/api/3/issueLink'));
   assert.equal(calls[3].init.method, 'POST');
+});
+
+test('normalizeJiraIssue: Blocks link directions follow Jira semantics (§14)', () => {
+  // Raw REST shape for the DEMO-1 / DEMO-2 link (verified live
+  // 2026-12-04): DEMO-1 blocks DEMO-2. On DEMO-1 the linked issue shows
+  // as inwardIssue; on DEMO-2 it shows as outwardIssue. The old
+  // mapping had these backwards, so DEMO-1 read as blocked-by DEMO-2
+  // and the silent-blocker points landed on the wrong issues.
+  const blocksType = { name: 'Blocks', inward: 'is blocked by', outward: 'blocks' };
+  const blockerSide = normalizeJiraIssue({
+    key: 'DEMO-1',
+    fields: {
+      summary: 'x', status: { name: 'In Progress', statusCategory: { key: 'indeterminate' } },
+      issuelinks: [{ type: blocksType, inwardIssue: { key: 'DEMO-2', fields: { status: { statusCategory: { key: 'new' } }, updated: '2026-12-03T10:00:00.000Z' } } }],
+    },
+  });
+  assert.equal(blockerSide.links.length, 1);
+  assert.equal(blockerSide.links[0].direction, 'blocks', 'DEMO-1 blocks DEMO-2');
+  assert.equal(blockerSide.links[0].linkedKey, 'DEMO-2');
+
+  const blockedSide = normalizeJiraIssue({
+    key: 'DEMO-2',
+    fields: {
+      summary: 'y', status: { name: 'To Do', statusCategory: { key: 'new' } },
+      issuelinks: [{ type: blocksType, outwardIssue: { key: 'DEMO-1', fields: { status: { statusCategory: { key: 'indeterminate' } }, updated: '2026-12-03T10:00:00.000Z' } } }],
+    },
+  });
+  assert.equal(blockedSide.links.length, 1);
+  assert.equal(blockedSide.links[0].direction, 'blocked-by', 'DEMO-2 is blocked by DEMO-1');
+  assert.equal(blockedSide.links[0].linkedKey, 'DEMO-1');
+
+  // A non-Blocks link type stays 'related' on either side.
+  const related = normalizeJiraIssue({
+    key: 'DEMO-3',
+    fields: {
+      summary: 'z', status: { name: 'To Do', statusCategory: { key: 'new' } },
+      issuelinks: [{ type: { name: 'Relates', inward: 'relates to', outward: 'relates to' }, inwardIssue: { key: 'DEMO-4', fields: {} } }],
+    },
+  });
+  assert.equal(related.links[0].direction, 'related');
 });

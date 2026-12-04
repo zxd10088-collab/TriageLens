@@ -8,7 +8,7 @@
  * as @forge/api (see src/forge/jiraClient.js).
  */
 
-const { buildSeedIssues, DEMO_NOW } = require('../lib/mockData');
+const { buildSeedIssues } = require('../lib/mockData');
 const { getTriageQueue, explainIssueRisk } = require('../lib/triageService');
 
 async function loadIssues(req) {
@@ -35,7 +35,14 @@ async function loadIssues(req) {
 function resolverOptions(req) {
   const payload = (req && req.payload) || {};
   return {
-    now: payload.now || DEMO_NOW,
+    // §14: `now` must default to the REAL current time. It used to
+    // default to DEMO_NOW (2026-11-20, the fixed seed date), so every
+    // date-based component (staleness, stagnation, silent blockers) was
+    // scored as of Nov 20: live issues updated Dec 3 read as "0d since
+    // activity" AND "0d in status", collapsing DEMO-1 from 69 to 39 in
+    // the 2026-12-04 browser re-test. Callers that need determinism
+    // (tests) pass an explicit `now`; production never does.
+    now: payload.now || new Date().toISOString(),
     config: payload.config,
     filter: payload.filter,
     limit: payload.limit,

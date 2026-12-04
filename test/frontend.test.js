@@ -55,3 +55,22 @@ test('frontend: no retired UI Kit 1 Table/Page tags remain in index.jsx', () => 
     assert.ok(!re.test(src), `index.jsx must not use retired UI Kit 1 tag <${tag}> — use DynamicTable instead`);
   }
 });
+
+test('frontend: IssueRiskPanel surfaces a rejected getIssueRisk instead of hanging (§14)', () => {
+  // 2026-12-04 re-test: the panel sat on "Scoring this issue…" for
+  // 60s twice — its getIssueRisk invoke had no .catch, so any rejection
+  // (dead backend, bridge-delivery anomaly) never resolved the loading
+  // state. The panel effect must catch the invoke and render an error.
+  const { src } = frontendImports();
+  const panelStart = src.indexOf('function IssueRiskPanel');
+  assert.ok(panelStart >= 0, 'IssueRiskPanel must exist');
+  const panelBody = src.slice(panelStart, src.indexOf('function App', panelStart));
+  assert.ok(
+    /\.catch\(/.test(panelBody),
+    'IssueRiskPanel must .catch() its getIssueRisk invoke — a rejection must surface, not hang on "Scoring this issue…"',
+  );
+  assert.ok(
+    /Could not score this issue/.test(panelBody),
+    'IssueRiskPanel must render an error message when scoring fails',
+  );
+});
